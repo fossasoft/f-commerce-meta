@@ -1,0 +1,61 @@
+<script type="text/javascript">
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+(function() {
+    var config = {{ config|json_encode(15) }};
+
+    fbq('init', '{{ pixel }}');
+
+    var send = function(e) {
+        var name = config.names[e.event];
+
+        if (!name) {
+            return;
+        }
+
+        var data = {};
+
+        if (e.items) {
+            data.content_type = 'product';
+            data.value = e.value;
+            data.currency = e.currency;
+            data.contents = $.map(e.items, function(item) {
+                return { id: String(item[config.item] || item.product_id), quantity: item.quantity, item_price: item.price };
+            });
+            data.content_ids = $.map(data.contents, function(item) {
+                return item.id;
+            });
+            data.num_items = data.contents.reduce(function(total, item) {
+                return total + item.quantity;
+            }, 0);
+
+            if (e.items.length == 1) {
+                data.content_name = e.items[0].name;
+                data.content_category = e.items[0].category;
+            }
+        }
+
+        if (e.term) {
+            data.search_string = e.term;
+        }
+
+        if (e.order_id) {
+            data.order_id = String(e.order_id);
+        }
+
+        fbq('track', name, data, { eventID: e.id });
+
+        // The same event from the server
+        if (config.server && $.inArray(e.event, config.events) != -1) {
+            var body = JSON.stringify($.extend({ url: location.href }, e));
+
+            if (!navigator.sendBeacon || !navigator.sendBeacon(config.server, body)) {
+                $.ajax({ url: config.server, type: 'post', data: body, contentType: 'text/plain' });
+            }
+        }
+    };
+
+    send({ event: 'page_view', id: config.page });
+
+    fc.onTrack(send);
+})();
+</script>
