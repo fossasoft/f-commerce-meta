@@ -1,7 +1,7 @@
 {
   "name": "Meta Pixel",
   "code": "meta_pixel",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Fossasoft",
   "link": "https://github.com/fossasoft/f-commerce-meta",
   "description": "Meta Pixel and Conversions API for Facebook and Instagram ads, after the visitor accepts cookies.",
