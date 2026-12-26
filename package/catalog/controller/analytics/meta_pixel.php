@@ -49,12 +49,13 @@ class MetaPixel extends \Fcommerce\System\Engine\Controller {
 
 		$origin = (string)($this->request->server['HTTP_ORIGIN'] ?? '');
 
+		// Since f-commerce 3.2 a visitor can say yes to one kind of cookies, and the owner says which one this is
 		$valid = is_array($event)
 			&& in_array($event['event'] ?? '', self::EVENTS, true)
 			&& is_string($event['id'] ?? null) && preg_match('/^[\w-]{6,64}$/', $event['id'])
 			&& ($origin === '' || parse_url($origin, PHP_URL_HOST) === parse_url((string)$this->config->get('config_url'), PHP_URL_HOST))
 			&& $this->config->get('analytics_meta_pixel_status') && $this->config->get('analytics_meta_pixel_token') && $this->config->get('analytics_meta_pixel_server') != 'purchase'
-			&& Storefront::consent($this->config, $this->request) === true;
+			&& Storefront::consent($this->config, $this->request, method_exists(Storefront::class, 'kind') ? Storefront::kind($this->config, 'meta_pixel') : '') === true;
 
 		// No visitor does this much, a script does
 		$count = (int)($this->session->data['meta_pixel_count'] ?? 0);
